@@ -1,0 +1,88 @@
+---
+title: "Predator–prey simulation with Jump-Switch-Flow"
+format: html
+jupyter: python3
+---
+
+This example uses Jump-Switch-Flow (JSF) to simulate prey and predator
+populations. At low population sizes, random events matter because a single
+event can move a population closer to extinction. As populations grow, JSF can
+switch compartments to continuous dynamics.
+
+Run the example from the repository root with the project's virtual environment
+active. With Quarto installed, install Jupyter in the environment and point
+Quarto to its Python interpreter.
+
+```bash
+source .venv/bin/activate
+python -m pip install jupyter matplotlib
+export QUARTO_PYTHON="$VIRTUAL_ENV/bin/python"
+quarto render example.qmd
+```
+
+## Model
+
+Start with 50 prey and 10 predators. Each row of the reactant and product
+matrices describes one event, in the same order as the rates: prey reproduction,
+predator death, and predation that produces a new predator.
+
+```{python}
+import random
+
+import matplotlib.pyplot as plt
+from jsf import jsf
+
+random.seed(42)
+initial_population = [50, 10]
+
+def rates(population, time):
+    prey, predators = population
+    return [2.0 * prey, 1.5 * predators, 0.05 * prey * predators]
+
+reactants = [[1, 0], [0, 1], [1, 1]]
+products = [[2, 0], [0, 0], [0, 2]]
+stoichiometry = {
+    "nu": [[after - before for after, before in zip(product, reactant)]
+           for product, reactant in zip(products, reactants)],
+    "nuReactant": reactants,
+    "nuProduct": products,
+    "DoDisc": [1, 1],
+}
+```
+
+## Simulate and plot
+
+Both compartments start in discrete mode. Setting `EnforceDo` to zero for
+each compartment lets JSF switch modes using a threshold of 30 for each
+population. The trajectory is sampled over 10 time units using operator
+splitting with a time step of 0.01.
+
+```{python}
+threshold = 30
+trajectory = jsf(
+    initial_population,
+    rates,
+    stoichiometry,
+    10,
+    config={
+        "dt": 0.01,
+        "EnforceDo": [0, 0],
+        "SwitchingThreshold": [threshold, threshold],
+    },
+    method="operator-splitting",
+)
+populations, times = trajectory[:2]
+
+fig, ax = plt.subplots(figsize=(8, 4), layout="constrained")
+ax.plot(times, populations[0], label="Prey")
+ax.plot(times, populations[1], label="Predators")
+ax.axhline(threshold, color="0.4", linestyle="--", label="Switching threshold")
+ax.set(xlabel="Time", ylabel="Population size")
+ax.legend()
+plt.show()
+```
+
+The plot shows one seeded trajectory. The dashed line marks the population
+threshold used by the simulator to decide when to switch between modes.
+
+[JSF predator–prey documentation](https://dgermano8.github.io/JSF/#lotka-volterra-predator-prey-model-example)

@@ -3,7 +3,6 @@ import math
 from typing import Any, Callable, Dict, List, NewType, Tuple, Union
 from jsf.types import Time, SystemState, CompartmentValue, Trajectory
 from jsf import exact
-from jsf import sbml
 
 # from numba import jit
 
@@ -20,6 +19,8 @@ def read_sbml(sbml_xml: str):
         rates: Function that computes reaction rates.
         stoich: Stoichiometry matrix.
     """
+    from jsf import sbml
+
     return sbml.read_sbml(sbml_xml)
 
 
