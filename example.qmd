@@ -4,14 +4,10 @@ format: html
 jupyter: python3
 ---
 
-This example uses Jump-Switch-Flow (JSF) to simulate prey and predator
-populations. At low population sizes, random events matter because a single
-event can move a population closer to extinction. As populations grow, JSF can
-switch compartments to continuous dynamics.
+I used the predator–prey model from the JSF docs to try out the simulator.
+This run starts with 50 prey and 10 predators.
 
-Run the example from the repository root with the project's virtual environment
-active. With Quarto installed, install Jupyter in the environment and point
-Quarto to its Python interpreter.
+To render it, run these commands from the repository root:
 
 ```bash
 source .venv/bin/activate
@@ -22,9 +18,8 @@ quarto render example.qmd
 
 ## Model
 
-Start with 50 prey and 10 predators. Each row of the reactant and product
-matrices describes one event, in the same order as the rates: prey reproduction,
-predator death, and predation that produces a new predator.
+The matrix rows follow the same order as the rates in the code. A prey is born,
+a predator dies, or a predator eats a prey and produces one more predator.
 
 ```{python}
 import random
@@ -52,10 +47,9 @@ stoichiometry = {
 
 ## Simulate and plot
 
-Both compartments start in discrete mode. Setting `EnforceDo` to zero for
-each compartment lets JSF switch modes using a threshold of 30 for each
-population. The trajectory is sampled over 10 time units using operator
-splitting with a time step of 0.01.
+Both populations start in discrete mode. With `EnforceDo` set to zero, JSF
+can switch modes for either population using a threshold of 30. The run lasts
+10 time units with a step size of 0.01.
 
 ```{python}
 threshold = 30
@@ -82,7 +76,7 @@ ax.legend()
 plt.show()
 ```
 
-The plot shows one seeded trajectory. The dashed line marks the population
-threshold used by the simulator to decide when to switch between modes.
+In this run, the prey peak first and die out before the predators do. The
+dashed line marks the switching threshold.
 
 [JSF predator–prey documentation](https://dgermano8.github.io/JSF/#lotka-volterra-predator-prey-model-example)
