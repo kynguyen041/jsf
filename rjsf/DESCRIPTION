@@ -1,0 +1,12 @@
+Package: rjsf
+Title: Run a Jump-Switch-Flow Example from R
+Version: 0.0.1
+Authors@R: person("Ky", "Nguyen", email = "qkyng041@gmail.com",
+                  role = c("aut", "cre"))
+Description: Runs a predator-prey simulation using the Python Jump-Switch-Flow
+    package via reticulate. Also provides an exact birth and death simulator
+    in R and an example comparing it with Python Jump-Switch-Flow.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Imports: reticulate
+SystemRequirements: Python with the jsf package installed
